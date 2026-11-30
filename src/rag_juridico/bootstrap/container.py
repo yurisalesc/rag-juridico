@@ -1,10 +1,13 @@
 from qdrant_client import QdrantClient
 
+from rag_juridico.application.answering import AnswerQuestion
+from rag_juridico.application.citations import CitationValidator
 from rag_juridico.application.ingestion import IngestDocuments
 from rag_juridico.application.search import SearchDocuments
-from rag_juridico.bootstrap.models import build_embeddings
+from rag_juridico.bootstrap.models import build_chat_model, build_embeddings
 from rag_juridico.bootstrap.settings import Settings
 from rag_juridico.infrastructure.chunking import RecursiveChunker
+from rag_juridico.infrastructure.language_model import LangChainAnswerGenerator
 from rag_juridico.infrastructure.loaders import LocalDocumentLoader
 from rag_juridico.infrastructure.qdrant_store import QdrantEvidenceStore
 
@@ -29,4 +32,15 @@ def build_search(settings: Settings) -> SearchDocuments:
     return SearchDocuments(
         retriever=build_store(settings),
         default_limit=settings.retrieval_top_k,
+    )
+
+
+def build_answer_question(
+    settings: Settings,
+    search: SearchDocuments | None = None,
+) -> AnswerQuestion:
+    return AnswerQuestion(
+        search=search if search is not None else build_search(settings),
+        generator=LangChainAnswerGenerator(build_chat_model(settings)),
+        validator=CitationValidator(),
     )

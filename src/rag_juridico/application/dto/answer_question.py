@@ -1,6 +1,6 @@
 from rag_juridico.application.dto.answer import Answer
-from rag_juridico.application.ports.retriever import Retriever
 from rag_juridico.application.ports.language_model import LanguageModel
+from rag_juridico.application.ports.retriever import Retriever
 
 
 class AnswerQuestion:

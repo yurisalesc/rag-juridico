@@ -1,10 +1,10 @@
 from pathlib import Path
 from typing import Protocol
 
-from rag_juridico.domain.evidence import Evidence
-from rag_juridico.domain.legal_document import LegalDocument
 from rag_juridico.application.dto.answer import Answer
 from rag_juridico.application.dto.draft_answer import DraftAnswer
+from rag_juridico.domain.evidence import Evidence
+from rag_juridico.domain.legal_document import LegalDocument
 
 
 class DocumentLoader(Protocol):
