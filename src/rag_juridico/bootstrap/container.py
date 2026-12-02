@@ -7,9 +7,13 @@ from rag_juridico.application.search import SearchDocuments
 from rag_juridico.bootstrap.models import build_chat_model, build_embeddings
 from rag_juridico.bootstrap.settings import Settings
 from rag_juridico.infrastructure.chunking import RecursiveChunker
-from rag_juridico.infrastructure.language_model import LangChainAnswerGenerator
+from rag_juridico.infrastructure.language_model import (
+    LangChainAnswerGenerator,
+    LangChainQueryRewriter,
+)
 from rag_juridico.infrastructure.loaders import LocalDocumentLoader
 from rag_juridico.infrastructure.qdrant_store import QdrantEvidenceStore
+from rag_juridico.infrastructure.workflow import AdaptiveRagWorkflow
 
 
 def build_store(settings: Settings) -> QdrantEvidenceStore:
@@ -43,4 +47,14 @@ def build_answer_question(
         search=search if search is not None else build_search(settings),
         generator=LangChainAnswerGenerator(build_chat_model(settings)),
         validator=CitationValidator(),
+    )
+
+
+def build_workflow(settings: Settings) -> AdaptiveRagWorkflow:
+    search = build_search(settings)
+    return AdaptiveRagWorkflow(
+        search=search,
+        answer_question=build_answer_question(settings, search),
+        rewriter=LangChainQueryRewriter(build_chat_model(settings)),
+        max_attempts=3,
     )

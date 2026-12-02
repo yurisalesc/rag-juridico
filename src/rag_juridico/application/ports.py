@@ -27,7 +27,7 @@ class AnswerGenerator(Protocol):
     def generate(self, question: str, evidence: list[Evidence]) -> DraftAnswer: ...
 
 
-class QueryRetriever(Protocol):
+class QueryRewriter(Protocol):
     def rewrite(self, question: str, previous_query: str) -> str: ...
 
 
